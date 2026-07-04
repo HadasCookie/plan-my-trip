@@ -87,6 +87,9 @@ interface TripsState {
   // import / replace
   importTrip: (trip: Trip) => string
   replaceAll: (data: AppData) => void
+  // cloud sync: apply changes coming FROM the server (won't re-trigger a push)
+  applyRemoteUpsert: (trip: Trip) => void
+  applyRemoteDelete: (id: string) => void
 }
 
 function newTrip(input: Partial<Trip>): Trip {
@@ -503,6 +506,18 @@ export const useTrips = create<TripsState>()(
         },
 
         replaceAll: (data) => set({ trips: data.trips || [] }),
+
+        applyRemoteUpsert: (trip) =>
+          set((state) => {
+            const idx = state.trips.findIndex((t) => t.id === trip.id)
+            if (idx === -1) return { trips: [migrateTrip(trip), ...state.trips] }
+            const trips = [...state.trips]
+            trips[idx] = migrateTrip(trip)
+            return { trips }
+          }),
+
+        applyRemoteDelete: (id) =>
+          set((state) => ({ trips: state.trips.filter((t) => t.id !== id) })),
       }
     },
     {

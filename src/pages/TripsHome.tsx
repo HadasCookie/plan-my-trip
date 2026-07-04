@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Plane, Plus, MapPin, CalendarDays, Upload } from 'lucide-react'
 import { useTrips } from '../store/useTrips'
 import { TripForm, type TripFormValues } from '../components/TripForm'
+import { Account } from '../components/Account'
 import { Badge, Button, EmptyState } from '../components/ui'
 import { cn, daysUntil, formatDate, formatMoney, tripStatus } from '../lib/utils'
 import { gradientFor } from '../lib/colors'
@@ -62,7 +63,8 @@ export default function TripsHome() {
             All your flights, stays, plans and budget — in one place.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Account />
           <label className="cursor-pointer">
             <input type="file" accept="application/json" className="hidden" onChange={handleImport} />
             <span className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">

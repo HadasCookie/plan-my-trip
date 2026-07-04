@@ -5,6 +5,7 @@ import { useCurrentTrip } from '../hooks/useTrip'
 import { useTrips } from '../store/useTrips'
 import { Button, Card, Field, Input, Modal, Select, Textarea } from '../components/ui'
 import { TripForm, type TripFormValues } from '../components/TripForm'
+import { ShareCard } from '../components/Account'
 import { datesBetween } from '../lib/utils'
 
 export default function TripSettings() {
@@ -68,6 +69,8 @@ export default function TripSettings() {
           </Button>
         </div>
       </Card>
+
+      <ShareCard tripId={tripId} />
 
       {/* Destinations / route */}
       <Card>
