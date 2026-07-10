@@ -89,6 +89,13 @@ export function Modal({
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
 
+  // Keep onClose in a ref so the focus effect below depends only on `open`.
+  // If it depended on onClose (whose identity changes every parent render),
+  // any background re-render — e.g. an incoming cloud-sync update — would
+  // re-run the effect and yank focus back to the first field mid-typing.
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
   useEffect(() => {
     if (!open) return
     const previouslyFocused = document.activeElement as HTMLElement | null
@@ -99,13 +106,13 @@ export function Modal({
         ) || [],
       ).filter((el) => el.offsetParent !== null)
 
-    // focus the first field (or the dialog itself)
+    // focus the first field (or the dialog itself) — once, when the modal opens
     const first = focusables()[0]
     ;(first || dialogRef.current)?.focus()
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose()
+        onCloseRef.current()
         return
       }
       if (e.key !== 'Tab') return
@@ -126,7 +133,7 @@ export function Modal({
       window.removeEventListener('keydown', onKey)
       previouslyFocused?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
   return (

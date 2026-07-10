@@ -20,6 +20,21 @@ const collaborators = new Map<string, string[]>()
 
 const nowIso = () => new Date().toISOString()
 
+// Order-independent JSON. Supabase stores `data` as jsonb and returns it with
+// keys reordered, and migrateTrip() also reshuffles keys — so a plain
+// JSON.stringify comparison never recognises our own echo, causing a perpetual
+// push→echo→apply loop that clobbers in-progress edits. Sorting keys first
+// makes the echo guard reliable.
+function stable(v: unknown): string {
+  return JSON.stringify(v, (_k, val) =>
+    val && typeof val === 'object' && !Array.isArray(val)
+      ? Object.keys(val as object)
+          .sort()
+          .reduce((o, k) => ((o[k] = (val as Record<string, unknown>)[k]), o), {} as Record<string, unknown>)
+      : val,
+  )
+}
+
 export function isSyncing() {
   return ownerId !== null
 }
@@ -34,7 +49,7 @@ export async function startSync(userId: string) {
     console.warn('[sync] pull failed:', error.message)
   }
   for (const row of rows || []) {
-    snapshots.set(row.id, JSON.stringify(row.data))
+    snapshots.set(row.id, stable(row.data))
     collaborators.set(row.id, row.collaborators || [])
     useTrips.getState().applyRemoteUpsert(row.data as Trip)
   }
@@ -61,7 +76,7 @@ export async function startSync(userId: string) {
         return
       }
       const row = payload.new as { id: string; data: Trip; collaborators?: string[] }
-      const incoming = JSON.stringify(row.data)
+      const incoming = stable(row.data)
       if (snapshots.get(row.id) === incoming) return // our own echo
       snapshots.set(row.id, incoming)
       collaborators.set(row.id, row.collaborators || [])
@@ -97,7 +112,7 @@ function schedulePush() {
     }
     // inserts / updates
     for (const trip of trips) {
-      if (snapshots.get(trip.id) !== JSON.stringify(trip)) await pushTrip(trip)
+      if (snapshots.get(trip.id) !== stable(trip)) await pushTrip(trip)
     }
   }, 700)
 }
@@ -118,7 +133,7 @@ async function pushTrip(trip: Trip) {
       .eq('id', trip.id)
     if (error) return console.warn('[sync] update failed:', error.message)
   }
-  snapshots.set(trip.id, JSON.stringify(trip))
+  snapshots.set(trip.id, stable(trip))
 }
 
 // ---- Sharing ----
