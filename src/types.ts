@@ -74,6 +74,7 @@ export type ActivityCategory =
   | 'food'
   | 'transport'
   | 'activity'
+  | 'adventure'
   | 'rest'
   | 'shopping'
   | 'other'
@@ -161,9 +162,11 @@ export interface Destination {
 
 export type ChecklistCategory =
   | 'warning' // a rule/constraint to keep in mind (rendered as an alert, not a task)
+  | 'urgent' // time-critical to-do
   | 'booking' // something to book, often with a deadline
   | 'decision' // an open decision to make
   | 'packing'
+  | 'health'
   | 'document'
   | 'general'
 

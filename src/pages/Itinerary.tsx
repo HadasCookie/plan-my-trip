@@ -100,10 +100,14 @@ const CATEGORY_META: Record<ActivityCategory, { label: string; cls: string; emoj
   food: { label: 'Food', cls: 'bg-orange-100 text-orange-700', emoji: '🍜' },
   transport: { label: 'Transport', cls: 'bg-slate-200 text-slate-700', emoji: '🚆' },
   activity: { label: 'Activity', cls: 'bg-emerald-100 text-emerald-700', emoji: '🎟️' },
+  adventure: { label: 'Adventure', cls: 'bg-rose-100 text-rose-700', emoji: '🧗' },
   rest: { label: 'Rest', cls: 'bg-indigo-100 text-indigo-700', emoji: '😴' },
   shopping: { label: 'Shopping', cls: 'bg-pink-100 text-pink-700', emoji: '🛍️' },
   other: { label: 'Other', cls: 'bg-slate-100 text-slate-600', emoji: '📌' },
 }
+
+// Never crash on a category the app doesn't recognise (e.g. imported data).
+const catMeta = (c: string) => CATEGORY_META[c as ActivityCategory] || CATEGORY_META.other
 
 function sortActivities(list: Activity[]): Activity[] {
   return [...list].sort((a, b) => {
@@ -330,7 +334,7 @@ export default function Itinerary() {
           {timeline.map((item) => {
             if (item.kind === 'event') {
               const e = item.e
-              const tone = EVENT_TONE[e.tone]
+              const tone = EVENT_TONE[e.tone] || EVENT_TONE.transport
               return (
                 <Link
                   key={e.id}
@@ -352,7 +356,7 @@ export default function Itinerary() {
               )
             }
             const a = item.a
-            const meta = CATEGORY_META[a.category]
+            const meta = catMeta(a.category)
             return (
               <div
                 key={a.id}

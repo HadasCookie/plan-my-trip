@@ -76,7 +76,7 @@ export default function Places() {
               <div className="flex items-start justify-between gap-2 p-4">
                 <div className="min-w-0 flex-1">
                   <span className="text-xs text-slate-400">
-                    {CAT[p.category].emoji} {CAT[p.category].label}
+                    {(CAT[p.category] || CAT.other).emoji} {(CAT[p.category] || CAT.other).label}
                   </span>
                   <p className={cn('font-semibold text-slate-900', p.visited && 'line-through opacity-60')}>
                     {p.name || 'Unnamed place'}

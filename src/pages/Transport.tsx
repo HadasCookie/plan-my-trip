@@ -94,7 +94,7 @@ export default function Transport() {
       ) : (
         <div className="space-y-3">
           {list.map((tr) => {
-            const m = MODE[tr.mode]
+            const m = MODE[tr.mode] || MODE.other
             const rental = isRental(tr.mode)
             return (
               <Card key={tr.id} className={cn(!tr.booked && 'border-l-4 border-l-amber-400')}>

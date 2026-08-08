@@ -29,12 +29,17 @@ import type { ChecklistCategory, ChecklistItem } from '../types'
 
 const CAT: Record<ChecklistCategory, { label: string; emoji: string }> = {
   warning: { label: 'Warning / rule', emoji: '⚠️' },
+  urgent: { label: 'Urgent', emoji: '🚨' },
   booking: { label: 'To book', emoji: '🧾' },
   decision: { label: 'Decision', emoji: '🤔' },
   packing: { label: 'Packing', emoji: '🎒' },
+  health: { label: 'Health', emoji: '💊' },
   document: { label: 'Document', emoji: '📄' },
   general: { label: 'General', emoji: '✅' },
 }
+
+// Fall back gracefully for any category not in the map (e.g. imported data).
+const catMeta = (c: string) => CAT[c as ChecklistCategory] || CAT.general
 
 export default function Checklist() {
   const { tripId, trip } = useCurrentTrip()
@@ -122,11 +127,11 @@ export default function Checklist() {
                       />
                       <div className="min-w-0 flex-1">
                         <p className={cn('font-medium text-slate-800', c.done && 'text-slate-400 line-through')}>
-                          <span className="mr-1">{CAT[c.category].emoji}</span>
+                          <span className="mr-1">{catMeta(c.category).emoji}</span>
                           {c.title || 'Untitled'}
                         </p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs">
-                          <span className="text-slate-400">{CAT[c.category].label}</span>
+                          <span className="text-slate-400">{catMeta(c.category).label}</span>
                           {c.dueISO && (
                             <span
                               className={cn(
